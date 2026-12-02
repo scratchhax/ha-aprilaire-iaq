@@ -67,8 +67,11 @@ def _post(target: str, payload: dict) -> dict:
 
 def _timestamp() -> str:
     now = datetime.datetime.now(datetime.timezone.utc)
+    # Day of month is NOT zero-padded: on days 01-09 Cognito rejects "Dec 02 " and
+    # answers the PASSWORD_VERIFIER challenge with NotAuthorizedException, so it has
+    # to read as "Dec 2 ", matching the official JS/Python SDKs.
     return (
-        f"{_DAYS[now.weekday()]} {_MONTHS[now.month - 1]} {now.day:02d} "
+        f"{_DAYS[now.weekday()]} {_MONTHS[now.month - 1]} {now.day:d} "
         f"{now:%H:%M:%S} UTC {now.year}"
     )
 
